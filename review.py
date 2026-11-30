@@ -36,7 +36,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-AUTONOMOUS_AGENT_DIR = Path.home() / "Downloads" / "autonomous_coding_agent"
+CODREVIEW_DIR = Path(__file__).resolve().parent
 
 
 def have(cmd: str) -> bool:
@@ -77,14 +77,14 @@ def run_reviewdog(target: Path) -> tuple[bool, str]:
 
 
 def run_verify_repo(target: Path) -> tuple[bool, str]:
-    script = AUTONOMOUS_AGENT_DIR / "verify_repo.py"
+    script = CODREVIEW_DIR / "verify_repo.py"
     if not script.exists():
-        return False, f"건너뜀: {script} 를 찾을 수 없음"
+        return False, f"건너뜀: {script} 를 찾을 수 없음 (codreview 저장소가 손상된 것 같음)"
     if not have("ollama"):
         return False, "건너뜀: `ollama` 명령을 찾을 수 없음 (로컬 LLM 서버 필요 -- https://ollama.com)"
     # verify_repo.py clones its "url" argument -- git clone accepts a plain
     # local path too, so passing the target directory works without edits.
-    output = run(["python3", str(script), str(target)], cwd=script.parent, timeout=900)
+    output = run(["python3", str(script), str(target)], cwd=CODREVIEW_DIR, timeout=900)
     return True, output
 
 

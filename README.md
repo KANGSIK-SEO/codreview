@@ -9,7 +9,7 @@
 | 도구 | 깃허브 | 뭘 하는가 |
 |---|---|---|
 | **reviewdog** | [reviewdog/reviewdog](https://github.com/reviewdog/reviewdog) | LLM 없이, 이미 있는 린터(ruff) 출력을 받아서 통일된 포맷으로 보여줌. 결정론적, 빠름 |
-| **verify_repo.py** | [kangsik-seo/autonomous_coding_agent](https://github.com/KANGSIK-SEO/autonomous_coding_agent) | 로컬 Ollama로 돌아가는 오픈소스 모델 6개(gemma3:12b, llama3.2:3b, phi3:mini, mistral:7b, qwen2.5-coder:7b, deepseek-r1:8b)가 README-코드 불일치/논리적 모순/효율성을 교차검증 |
+| **verify_repo.py** | 이 저장소에 자체 포함 (원래 [kangsik-seo/autonomous_coding_agent](https://github.com/KANGSIK-SEO/autonomous_coding_agent)에서 가져와 독립 실행되도록 다시 담음) | 로컬 Ollama로 돌아가는 오픈소스 모델 6개(gemma3:12b, llama3.2:3b, phi3:mini, mistral:7b, qwen2.5-coder:7b, deepseek-r1:8b)가 README-코드 불일치/논리적 모순/효율성을 교차검증 |
 
 ## 보조 구성 (기본 꺼둠, 조건부)
 
@@ -47,6 +47,36 @@ python3 review.py /path/to/finished/project
 ```
 
 이 스크립트는 **검출만** 합니다. 코드를 고치지도, 커밋/푸시하지도 않습니다. 결과(`review_report.md`)를 읽고 수정은 Claude Code에게 "리포트 보고 고쳐줘"라고 별도로 요청하세요. 어느 도구가 찾은 것이든, 사람(또는 Claude Code)이 실제 코드와 대조해보기 전까지는 "발견"이 아니라 "볼 근거"일 뿐입니다.
+
+## 동료에게 공유했을 때 쓰는 법
+
+이 저장소 하나만 clone하면 됩니다 (더 이상 `autonomous_coding_agent`를 따로 받을 필요 없음 -- `verify_repo.py`가 이 저장소 안에 자체 포함돼 있음).
+
+```bash
+git clone https://github.com/KANGSIK-SEO/codreview
+cd codreview
+```
+
+**필요한 것 (한 번만 설치):**
+1. [Ollama](https://ollama.com) 설치
+2. 리뷰에 쓸 모델 받기 -- 6개 다 받으면 약 25GB, 느리면 1~2개만 받아서 `--models`로 지정해도 됨
+   ```bash
+   ollama pull gemma3:12b
+   ollama pull qwen2.5-coder:7b
+   # (나머지는 선택)
+   ```
+3. `./install.sh` 실행 (reviewdog 설치)
+
+**그다음부턴 둘 중 하나:**
+```bash
+# 전체 오케스트레이터 (reviewdog + verify_repo 등 한 번에)
+python3 review.py /path/to/their/repo
+
+# verify_repo만 바로 쓰고 싶으면 (모델 지정 가능)
+python3 verify_repo.py https://github.com/누구/저장소 --models gemma3:12b,qwen2.5-coder:7b
+```
+
+**동료가 꼭 알아야 할 것**: 결과는 "검증된 사실"이 아니라 "사람이 확인해야 할 후보"입니다. 이 저장소를 테스트하면서 실제로 AI 6개가 내놓은 지적 대부분이 틀린 걸 직접 확인했습니다 (위 "솔직한 검증 현황" 참고). 동료에게도 이 점을 같이 전달하세요 -- 안 그러면 리포트를 그대로 믿고 잘못된 수정을 할 수 있습니다.
 
 ## 강식님의 워크플로 (이후 세션에서도 이걸 기억해서 따릅니다)
 
